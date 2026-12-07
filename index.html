@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AICON 행운 번호</title>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@600;700&family=Noto+Sans+KR:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{min-height:100vh;background:radial-gradient(120% 90% at 50% 15%,#9A2A42 0%,#7A1D33 50%,#5E1527 100%);color:#FBF3E2;font:16px/1.5 "Noto Sans KR",system-ui,sans-serif;display:flex;justify-content:center;padding:28px 20px 40px;text-align:center}
+main{width:100%;max-width:420px}
+.brand{font-family:"Josefin Sans",sans-serif;font-weight:700;letter-spacing:.28em;font-size:15px;color:#E6C67E;margin:4px 0 2px}
+.date{font-size:13px;opacity:.8;margin:0 0 26px}
+h1{font-size:22px;margin:0 0 6px;font-weight:800}
+.sub{font-size:15px;opacity:.88;margin:0 0 22px}
+.ticket{position:relative;margin:0 auto 18px;padding:22px 16px 18px;border-radius:18px;background:linear-gradient(160deg,#FBE6AE,#E6C67E 55%,#C9A55A);color:#5E1527;box-shadow:0 12px 30px rgba(0,0,0,.28)}
+.ticket:before,.ticket:after{content:"";position:absolute;z-index:2;top:50%;width:26px;height:26px;margin-top:-13px;border-radius:50%;background:#7A1D33}
+.ticket:before{left:-13px}.ticket:after{right:-13px}
+.tag{font-size:14px;font-weight:700;letter-spacing:.04em}
+.num{font-family:"Josefin Sans",sans-serif;font-weight:700;font-size:84px;line-height:1;margin:10px 0 6px;letter-spacing:.06em}
+.clock{font-family:"Josefin Sans",sans-serif;font-size:20px;font-weight:600;letter-spacing:.08em;display:inline-flex;gap:8px;align-items:center}
+.dot{width:10px;height:10px;border-radius:50%;background:#7A1D33;animation:b 1s infinite}
+@keyframes b{50%{opacity:.2}}
+.shine{position:absolute;inset:0;border-radius:18px;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.55) 45%,transparent 60%);background-size:250% 100%;animation:s 3s linear infinite;pointer-events:none}
+@keyframes s{from{background-position:150% 0}to{background-position:-100% 0}}
+.btn{display:block;width:100%;min-height:56px;padding:14px;border:0;border-radius:12px;font:inherit;font-size:18px;font-weight:800;cursor:pointer;text-decoration:none;background:#FBF3E2;color:#5E1527;margin:0 0 12px}
+.btn.gold{background:#E6C67E}
+.btn:disabled{opacity:.6}
+.note{font-size:14px;opacity:.85;margin:10px 0 0;text-align:left;background:rgba(0,0,0,.18);border-radius:10px;padding:12px 14px}
+.note b{color:#FBE6AE}
+.err{background:#FBF3E2;color:#7A1D33;border-radius:10px;padding:12px;font-weight:700;margin:12px 0}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <p class="brand">AICON 2026</p>
+  <p class="date">유통물류 AI 플랫폼 설명회 · 12.10</p>
+
+  <section id="start" hidden>
+    <h1>행운 번호 받기</h1>
+    <p class="sub" id="startSub"></p>
+    <button class="btn gold" id="go">행운 번호 받기</button>
+    <p class="note">번호를 받은 뒤 <b>설문을 제출해야</b> 추첨 대상이 됩니다.<br>한 분당 한 번만 받을 수 있습니다.</p>
+  </section>
+
+  <section id="noType" hidden>
+    <h1>QR을 다시 찍어 주세요</h1>
+    <p class="sub">행사장 화면이나 명찰 뒷면의 <b>수요기업</b> 또는 <b>기술기업</b> QR로 들어와 주세요.</p>
+  </section>
+
+  <section id="closed" hidden>
+    <h1>응모가 마감되었습니다</h1>
+    <p class="sub">참여해 주셔서 감사합니다.</p>
+  </section>
+
+  <section id="mine" hidden>
+    <h1>나의 행운 번호</h1>
+    <div class="ticket">
+      <div class="shine"></div>
+      <div class="tag" id="tag"></div>
+      <div class="num" id="num"></div>
+      <div class="clock"><span class="dot"></span><span id="clock"></span></div>
+    </div>
+    <a class="btn" id="survey" target="_blank" rel="noopener">설문 참여하기</a>
+    <p class="note"><b>설문을 제출해야 추첨 대상</b>이 됩니다. 행운 번호는 설문에 자동으로 입력되니 고치지 마세요.<br><br>
+    저녁 경품 이벤트 때 LED 화면에서 당첨 번호를 확인하세요. 당첨되면 <b>이 화면</b>을 등록대에 보여 주세요. 이 화면은 다시 열어도 같은 번호가 나옵니다. 혹시 모르니 캡처도 해 두세요.</p>
+  </section>
+
+  <div class="err" id="err" hidden></div>
+</main>
+<script>
+var API = 'https://script.google.com/macros/s/AKfycbwDk52ElwR1pn-ydUmmAkXuad6LiSQqqaRDDNErNSuWRhV5jkC5lMmoXtkALh9JCci1mA/exec';
+var TYPE = (function(){var t=(new URLSearchParams(location.search).get('t')||'').toLowerCase();return (t==='demand'||t==='tech')?t:'';})();
+var KEY = 'aicon1210-lucky';
+var NAME = {demand:'수요기업', tech:'기술기업'};
+function $(id){return document.getElementById(id);}
+function load(){try{return JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){return null;}}
+function save(v){try{localStorage.setItem(KEY,JSON.stringify(v));}catch(e){}}
+function device(){
+  var d=null;try{d=localStorage.getItem(KEY+'-dev');}catch(e){}
+  if(!d){d=Date.now().toString(36)+Math.random().toString(36).slice(2,10);try{localStorage.setItem(KEY+'-dev',d);}catch(e){}}
+  return d;
+}
+function show(id){['start','noType','closed','mine'].forEach(function(s){$(s).hidden=(s!==id);});}
+function tick(){var d=new Date();$('clock').textContent=[d.getHours(),d.getMinutes(),d.getSeconds()].map(function(x){return ('0'+x).slice(-2);}).join(':');}
+function mine(v){
+  $('tag').textContent=NAME[v.type]+' 행운 번호';
+  $('num').textContent=v.number;
+  $('survey').textContent=NAME[v.type]+' 설문 참여하기';
+  $('survey').href=v.form;
+  show('mine');tick();setInterval(tick,1000);
+}
+function fail(m){$('err').textContent=m;$('err').hidden=false;$('go').disabled=false;$('go').textContent='다시 시도';}
+var saved=load();
+if(saved&&saved.number){mine(saved);}
+else if(!TYPE){show('noType');}
+else{
+  $('startSub').textContent=NAME[TYPE]+' 참석자용입니다.';
+  show('start');
+  $('go').onclick=function(){
+    $('go').disabled=true;$('go').textContent='번호를 만드는 중…';$('err').hidden=true;
+    fetch(API+'?action=issue&t='+encodeURIComponent(TYPE)+'&d='+encodeURIComponent(device()),{credentials:'omit',cache:'no-store'})
+      .then(function(res){return res.json();})
+      .then(function(r){
+        if(!r){fail('잠시 후 다시 시도해 주세요.');return;}
+        if(r.closed){show('closed');return;}
+        if(r.error){fail(r.error);return;}
+        save(r);mine(r);
+      })
+      .catch(function(){fail('연결이 원활하지 않습니다. 다시 시도해 주세요.');});
+  };
+}
+</script>
+</body>
+</html>
