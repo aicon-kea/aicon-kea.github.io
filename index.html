@@ -35,6 +35,10 @@ h1{font-size:22px;margin:0 0 6px;font-weight:800}
 [hidden]{display:none!important}
 /* 다크 모드 브라우저가 색을 억지로 바꾸지 않도록: 다크 모드에서도 같은 색을 직접 지정 */
 :root{color-scheme:light dark}
+[hidden]{display:none!important}
+.done{margin:18px 0 6px;padding:18px 16px;border-radius:18px;background:#E6C67E;color:#5E1527;font-weight:800;font-size:22px;text-align:center;line-height:1.35}
+.done span{font-size:16px;font-weight:700;opacity:.85}
+.pending{margin:16px 0 -4px;text-align:center;font-weight:700;color:#E6C67E;font-size:15px}
 @media (prefers-color-scheme: dark){body{background:radial-gradient(120% 90% at 50% 15%,#9A2A42 0%,#7A1D33 50%,#5E1527 100%);color:#FBF3E2}.btn{background:#FBF3E2;color:#5E1527}.btn.gold{background:#E6C67E;color:#5E1527}.ticket{color:#5E1527}}
 </style>
 </head>
@@ -68,8 +72,11 @@ h1{font-size:22px;margin:0 0 6px;font-weight:800}
       <div class="num" id="num"></div>
       <div class="clock"><span class="dot"></span><span id="clock"></span></div>
     </div>
+    <div class="done" id="done" hidden>✓ 설문 제출 완료<br><span>추첨 대상입니다</span></div>
+    <p class="pending" id="pending" hidden>아직 설문 제출 전입니다</p>
     <a class="btn" id="survey" target="_blank" rel="noopener">설문 참여하기</a>
     <p class="note"><b>설문을 제출해야 추첨 대상</b>이 됩니다. 행운 번호는 설문에 자동으로 입력되니 고치지 마세요.<br><br>
+    설문을 내고 이 화면으로 돌아오면 '제출 완료'로 바뀝니다. 안 바뀌면 새로고침해 주세요.<br><br>
     저녁 경품 이벤트 때 LED 화면에서 당첨 번호를 확인하세요. 당첨되면 <b>이 화면</b>을 등록대에 보여 주세요. 이 화면은 다시 열어도 같은 번호가 나옵니다. 혹시 모르니 캡처도 해 두세요.</p>
   </section>
 
@@ -96,7 +103,23 @@ function mine(v){
   $('survey').textContent=NAME[v.type]+' 설문 참여하기';
   $('survey').href=v.form;
   show('mine');tick();setInterval(tick,1000);
+  check(v);
 }
+var checking=false;
+function check(v){
+  if(checking||!v||!v.number||$('done').hidden===false)return;
+  checking=true;
+  fetch(API+'?action=status&t='+encodeURIComponent(v.type)+'&n='+encodeURIComponent(v.number),{credentials:'omit',cache:'no-store'})
+    .then(function(res){return res.json();})
+    .then(function(r){
+      if(r&&r.submitted===true){$('done').hidden=false;$('pending').hidden=true;$('survey').hidden=true;}
+      else if(r&&r.submitted===false){$('pending').hidden=false;}
+    })
+    .catch(function(){})
+    .then(function(){checking=false;});
+}
+document.addEventListener('visibilitychange',function(){if(!document.hidden){var v=load();if(v&&v.number)check(v);}});
+window.addEventListener('pageshow',function(e){if(e.persisted){var v=load();if(v&&v.number)check(v);}});
 function fail(m){$('err').textContent=m;$('err').hidden=false;$('go').disabled=false;$('go').textContent='다시 시도';}
 var saved=load();
 if(saved&&saved.number){mine(saved);if(TYPE&&saved.type&&TYPE!==saved.type){$('err').innerHTML='이 휴대폰은 이미 <b>'+NAME[saved.type]+'</b> 행운 번호를 받았습니다.<br>한 분당 하나만 받을 수 있습니다. 잘못 받으셨다면 등록대에 문의해 주세요.';$('err').hidden=false;}}
